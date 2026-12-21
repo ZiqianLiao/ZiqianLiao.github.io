@@ -1,13 +1,16 @@
-### Welcome
-Hello, my name is Ziqian and I am currently pursuing a Master's degree in Health Data Science at the T.H. Chan School of Public Health at Harvard University. Welcome to my data science portfolio on GitHub!
+# Ziqian's personal site
 
-In this portfolio, you will find a diverse range of projects that showcase my skills and interests in data science. These include both academic and professional projects, as well as personal projects that demonstrate my passion for this field.
+A small static home for notes, ideas, and experiments. The site starts with empty collections; nothing from the old portfolio is included in the build.
 
-I am always eager to learn more about data science and apply my skills in new and exciting ways. Thank you for taking the time to visit my portfolio. If you have any questions or would like to connect, please don't hesitate to reach out to me. I look forward to hearing from you.
+Start with [EDITING_GUIDE.md](EDITING_GUIDE.md) for adding content and changing the homepage.
 
-Email: zliao@hsph.harvard.edu
-LinkedIn: https://www.linkedin.com/in/ziqian-megan-liao-459012166/
+## Local preview
 
-### References
-[1] Jekyll theme "Minimal" for GitHub Pages: https://github.com/pages-themes/minimal (CC0 1.0 Universal License)
-[2] Developer Portfolio Landing Page Template: https://github.com/evanca/quick-portfolio (The Unlicense)
+```bash
+python3 build.py
+python3 -m http.server 8000 --directory dist
+```
+
+Open `http://localhost:8000`.
+
+The build publishes only `dist/`. The GitHub Pages workflow on `main` rebuilds and publishes the site after content changes.
