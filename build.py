@@ -176,7 +176,7 @@ def optional_link(entry, key, label):
 
 def build():
     content = json.loads((SOURCE / "home.json").read_text(encoding="utf-8"))
-    for field in ("eyebrow", "headline", "emphasis", "intro", "curious_label", "curious_text"):
+    for field in ("headline", "intro", "curious_label", "curious_text"):
         if not isinstance(content.get(field), str) or not content[field].strip():
             raise ValueError(f"Missing homepage text: {field}")
     if OUTPUT.exists():
@@ -188,8 +188,8 @@ def build():
     experiments = read_collection("experiments", ("title", "date", "category", "summary", "status"))
 
     home = f'''
-    <section class="hero"><div><span class="eyebrow">{escape(content['eyebrow'])}</span>
-      <h1>{escape(content['headline'])}<br><em>{escape(content['emphasis'])}</em></h1>
+    <section class="hero"><div>
+      <h1 class="hero-symbol">{escape(content['headline'])}</h1>
       <p>{escape(content['intro'])}</p>
       <a class="arrow-link" href="/notes/">Read the notes <span>→</span></a></div>
       <aside class="hero-aside"><span class="section-label">{escape(content['curious_label'])}</span><p>{escape(content['curious_text'])}</p></aside></section>
