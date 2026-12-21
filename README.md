@@ -1,13 +1,31 @@
-### Welcome
-Hello, my name is Ziqian and I am currently pursuing a Master's degree in Health Data Science at the T.H. Chan School of Public Health at Harvard University. Welcome to my data science portfolio on GitHub!
+# Ziqian's personal site
 
-In this portfolio, you will find a diverse range of projects that showcase my skills and interests in data science. These include both academic and professional projects, as well as personal projects that demonstrate my passion for this field.
+A small, static home for personal notes, ideas, and experiments.
 
-I am always eager to learn more about data science and apply my skills in new and exciting ways. Thank you for taking the time to visit my portfolio. If you have any questions or would like to connect, please don't hesitate to reach out to me. I look forward to hearing from you.
+## Local preview
 
-Email: zliao@hsph.harvard.edu
-LinkedIn: https://www.linkedin.com/in/ziqian-megan-liao-459012166/
+```bash
+python -m pip install -r requirements.txt
+python build.py
+python -m http.server 8000 --directory dist
+```
 
-### References
-[1] Jekyll theme "Minimal" for GitHub Pages: https://github.com/pages-themes/minimal (CC0 1.0 Universal License)
-[2] Developer Portfolio Landing Page Template: https://github.com/evanca/quick-portfolio (The Unlicense)
+Open `http://localhost:8000`.
+
+## Add a note
+
+Create a Markdown file in `site/notes/` with this header:
+
+```md
+---
+title: A question worth keeping
+date: 2026-12-21
+topic: AI & tools
+summary: A short description for the index page.
+status: Working note
+---
+
+Your note goes here.
+```
+
+The filename becomes its URL under `/notes/`. The site build only publishes files in `dist/`, leaving the old portfolio files out of the new deployment. No work or academic projects are imported automatically.
