@@ -18,6 +18,7 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--sage); outline-o
 .hero .eyebrow,.project-copy .eyebrow,.after-experiment .eyebrow { color:var(--clay); }
 .hero { padding:99px 0 88px; border-bottom:1px solid var(--line); display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:70px; align-items:end; }
 .hero h1 { font:normal clamp(60px,7.8vw,106px)/.99 'Instrument Serif',serif; letter-spacing:-.04em; max-width:850px; margin:25px 0 30px; }
+.hero h1.hero-symbol { font-size:clamp(82px,9vw,120px); line-height:1.15; letter-spacing:0; margin:0 0 24px; }
 .hero h1 em { color:var(--sage); font-weight:normal; }
 .hero p { max-width:520px; color:#4e5a50; font-size:18px; line-height:1.67; margin:0; }
 .hero-aside { border-top:1px solid var(--ink); padding-top:17px; align-self:end; }
