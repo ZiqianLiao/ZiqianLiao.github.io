@@ -20,14 +20,12 @@
 
 ## 修改主页文字
 
-打开 `site/home.json`，点击铅笔图标编辑这六项：
+打开 `site/home.json`，点击铅笔图标编辑这四项：
 
 | 字段 | 页面位置 |
 | --- | --- |
-| `eyebrow` | 大标题上方的小字 |
-| `headline` | 主标题第一行 |
-| `emphasis` | 斜体主标题第二行 |
-| `intro` | 主标题下方的介绍 |
+| `headline` | 首页的大 emoji |
+| `intro` | emoji 下方的介绍 |
 | `curious_label` | 右侧小标题 |
 | `curious_text` | 右侧兴趣描述 |
 
