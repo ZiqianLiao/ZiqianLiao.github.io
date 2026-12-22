@@ -226,7 +226,7 @@ def build():
              entry_page(project, project["category"], actions, "/experiments/", "All experiments"))
 
     about = page_head("About") + '''<section class="page-content"><div class="prose about">
-      <p>I’m Ziqian. I use this site to keep questions about AI and products, notes on what I’m reading, and small ideas I want to try.</p>
+      <p>I’m Ziqian. This is where I keep things I’m curious about: what I’m reading, questions I haven’t answered, and small ideas I want to try.</p>
       <p>Some of them turn into little tools. Others stay as notes while I work out what I think.</p></div></section>'''
     page("about", "About", "About Ziqian and this personal site.", "About", about)
 
