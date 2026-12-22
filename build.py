@@ -125,7 +125,7 @@ def layout(title, description, active, body, show_experiments):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3eedf">
+  <meta name="theme-color" content="#f5f0e7">
   <meta name="description" content="{escape(description, quote=True)}">
   <title>{escape(page_title)}</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -212,7 +212,7 @@ def build():
         home += f'<section class="section"><h2>Experiments</h2>{entry_list("experiments", experiments[:3])}{more}</section>'
     page("", "Home", "Notes and experiments by Ziqian Liao.", "Home", home)
 
-    page("notes", "Notes", "Notes on AI, products, and things Ziqian is reading.", "Notes",
+    page("notes", "Notes", "Notes by Ziqian Liao.", "Notes",
          index_page("Notes", "notes", notes, "No notes yet. The first one is being written."))
     for note in notes:
         page(f"notes/{note['slug']}", note["title"], note["summary"], "Notes",

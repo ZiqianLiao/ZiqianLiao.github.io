@@ -33,7 +33,7 @@ About 页的文字在 `build.py` 里，搜索 `page_head("About")` 即可找到�
 
 ## 修改配色和小猫
 
-颜色都在 `site/assets/site.css` 开头的 `:root` 里：主绿是 `--green`，朱红 `--red` 只用于 logo 的句点和链接悬停时的下划线。小猫由 `build.py` 里的 `cat()` 生成，网站图标是 `site/assets/favicon.svg`；改图案时两处都要改。没有内容的页面和 404 页，小猫会半闭着眼。
+颜色都在 `site/assets/site.css` 开头的 `:root` 里：墨绿 `--green` 只用于小猫和链接、导航的下划线，朱红 `--red` 只用于 logo 的句点和链接悬停时的下划线。小猫由 `build.py` 里的 `cat()` 生成，网站图标是 `site/assets/favicon.svg`；改图案时两处都要改。没有内容的页面和 404 页，小猫会半闭着眼。
 
 ## 更新何时会上线
 
