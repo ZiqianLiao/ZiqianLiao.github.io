@@ -107,28 +107,36 @@ def read_collection(folder, required):
     return sorted(entries, key=lambda item: (item["date"], item["title"]), reverse=True)
 
 
-def layout(title, description, active, body):
-    links = [("Home", "/"), ("Notes", "/notes/"), ("Experiments", "/experiments/"), ("About", "/about/")]
+def cat(asleep=False):
+    """The site's pixel cat. Eyes are cut out so the paper shows through."""
+    return f'''<svg class="cat{" asleep" if asleep else ""}" viewBox="1 1 10 9" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h2v1H1zM9 1h2v1H9zM1 2h3v1H1zM8 2h3v1H8zM1 3h10v2H1zM1 5h3v2H1zM5 5h2v2H5zM8 5h3v2H8zM1 7h10v2H1zM2 9h2v1H2zM8 9h2v1H8z"/><path class="lids" d="M4 5h1v1H4zM7 5h1v1H7z"/></svg>'''
+
+
+def layout(title, description, active, body, show_experiments):
+    links = [("Notes", "/notes/"), ("Experiments", "/experiments/"), ("About", "/about/")]
     nav = "".join(
         f'<a href="{url}"{(" aria-current=page" if active == label else "")}>{label}</a>'
         for label, url in links
+        if label != "Experiments" or show_experiments
     )
+    page_title = "Ziqian Liao" if active == "Home" else f"{title} | Ziqian Liao"
     return f'''<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f2f0e8">
+  <meta name="theme-color" content="#f3eedf">
   <meta name="description" content="{escape(description, quote=True)}">
-  <title>{escape(title)} · Ziqian Liao</title>
+  <title>{escape(page_title)}</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
   <div class="shell">
-    <header class="nav"><a class="wordmark" href="/">ziqian<span>.</span></a><nav class="nav-links" aria-label="Main navigation">{nav}</nav></header>
+    <header class="nav"><a class="wordmark" href="/" aria-label="Ziqian, home">ziqian<span>.</span></a><nav class="nav-links" aria-label="Main navigation">{nav}</nav></header>
     <main id="main">{body}</main>
-    <footer class="footer"><span>© {date.today().year} Ziqian Liao · A place to make and think in public.</span><span>Built with curiosity. <a href="https://github.com/ZiqianLiao">GitHub ↗</a></span></footer>
+    <footer class="footer"><span>© {date.today().year} Ziqian Liao</span><a href="https://github.com/ZiqianLiao">GitHub</a></footer>
   </div>
 </body>
 </html>'''
@@ -140,29 +148,34 @@ def write_page(path, html):
     target.write_text(html, encoding="utf-8")
 
 
-def note_row(note):
-    return f'''<a class="list-item" href="/notes/{note['slug']}/">
-      <span class="meta">{escape(note['date'])}</span>
-      <strong>{escape(note['title'])}</strong>
-      <span class="end">{escape(note['topic'])} ↗</span>
-    </a>'''
+def show_date(value):
+    day = date.fromisoformat(value)
+    return f'<time datetime="{value}">{day.day} {day:%b %Y}</time>'
 
 
-def page_intro(label, title, description):
-    return f'''<div class="page-intro"><span class="eyebrow">{escape(label)}</span><h1 class="page-title">{title}</h1><p>{escape(description)}</p></div>'''
+def entry_list(folder, entries):
+    rows = "".join(
+        f'''<a class="list-item" href="/{folder}/{entry['slug']}/"><strong>{escape(entry['title'])}</strong>{show_date(entry['date'])}<span class="summary">{escape(entry['summary'])}</span></a>'''
+        for entry in entries
+    )
+    return f'<div class="list">{rows}</div>'
 
 
-def empty_state(title, description):
-    return f'<div class="empty"><span class="eyebrow">COMING INTO FOCUS</span><h2>{escape(title)}</h2><p>{escape(description)}</p></div>'
+def page_head(title, asleep=False):
+    return f'<div class="page-head"><h1>{escape(title)}</h1>{cat(asleep)}</div>'
 
 
-def project_card(project):
-    return f'''<a class="project-preview" href="/experiments/{project['slug']}/"><div class="project-copy">
-      <span class="eyebrow">{escape(project['category'])} / {escape(project['status'])}</span>
-      <h2>{escape(project['title'])} <span aria-hidden="true">↗</span></h2><p>{escape(project['summary'])}</p>
-      <span class="project-cta">OPEN THE EXPERIMENT →</span></div>
-      <div class="preview-art" aria-hidden="true"><div class="preview-window"><span>EXPERIMENT / {escape(project['date'][:4])}</span>
-      <div class="preview-lines"><i></i><i></i><i></i></div><div class="preview-question">{escape(project['title'])}</div><div class="preview-dot">✳</div></div></div></a>'''
+def index_page(title, folder, entries, empty_text):
+    content = entry_list(folder, entries) if entries else f'<p class="empty">{escape(empty_text)}</p>'
+    return f'{page_head(title, asleep=not entries)}<section class="page-content">{content}</section>'
+
+
+def entry_page(entry, kind, actions, back_url, back_label):
+    return f'''<article class="entry"><header>
+      <div class="entry-meta">{show_date(entry['date'])}<span>{escape(kind)}</span><span class="tag">{escape(entry['status'])}</span></div>
+      <h1>{escape(entry['title'])}</h1><p class="summary">{escape(entry['summary'])}</p><div class="actions">{actions}</div></header>
+      <div class="prose">{entry['body']}</div>
+      <div class="entry-end"><a class="more" href="{back_url}">{back_label}</a>{cat()}</div></article>'''
 
 
 def optional_link(entry, key, label):
@@ -171,12 +184,12 @@ def optional_link(entry, key, label):
         return ""
     if not (url.startswith("https://") or (key == "demo_url" and url.startswith("/demos/"))):
         raise ValueError(f"{key} must be https:// or /demos/ in {entry['slug']}")
-    return f'<a class="arrow-link" href="{escape(url, quote=True)}">{label} <span>↗</span></a>'
+    return f'<a href="{escape(url, quote=True)}">{label}</a>'
 
 
 def build():
     content = json.loads((SOURCE / "home.json").read_text(encoding="utf-8"))
-    for field in ("headline", "intro", "curious_label", "curious_text"):
+    for field in ("headline", "intro"):
         if not isinstance(content.get(field), str) or not content[field].strip():
             raise ValueError(f"Missing homepage text: {field}")
     if OUTPUT.exists():
@@ -187,51 +200,38 @@ def build():
     notes = read_collection("notes", ("title", "date", "topic", "summary", "status"))
     experiments = read_collection("experiments", ("title", "date", "category", "summary", "status"))
 
-    home = f'''
-    <section class="hero"><div>
-      <h1 class="hero-symbol">{escape(content['headline'])}</h1>
-      <p>{escape(content['intro'])}</p>
-      <a class="arrow-link" href="/notes/">Read the notes <span>→</span></a></div>
-      <aside class="hero-aside"><span class="section-label">{escape(content['curious_label'])}</span><p>{escape(content['curious_text'])}</p></aside></section>
-    <section class="section"><div class="section-head"><h2>Browse the space</h2><span class="section-label">01 / 02</span></div>
-      <div class="split"><a class="feature accent" href="/notes/"><div class="feature-top"><span class="kicker">COLLECTED THOUGHTS</span><span>✳</span></div>
-        <div><h3>Notes & ideas</h3><p>Questions, reading notes, and ideas in various stages of becoming.</p></div><div class="feature-bottom"><span class="kicker">OPEN THE NOTEBOOK</span><span>↗</span></div></a>
-      <a class="feature" href="/experiments/"><div class="feature-top"><span class="kicker">THINGS IN THE MAKING</span><span>◌</span></div>
-        <div><h3>Experiments</h3><p>Small side projects and prototypes, collected as they take shape.</p></div><div class="feature-bottom"><span class="kicker">EXPLORE THE WORKBENCH</span><span>↗</span></div></a></div></section>'''
-    if experiments:
-        home += f'<section class="section"><div class="section-head"><h2>On the workbench</h2><span class="section-label">LATEST EXPERIMENT</span></div>{project_card(experiments[0])}</section>'
+    def page(path, title, description, active, body):
+        write_page(path, layout(title, description, active, body, bool(experiments)))
+
+    home = f'''<section class="hero"><div class="hero-copy"><h1>{escape(content['headline'])}</h1><p>{escape(content['intro'])}</p></div>{cat()}</section>'''
     if notes:
-        home += f'<section class="section"><div class="section-head"><h2>Recent notes</h2><span class="section-label">A FEW STARTING POINTS</span></div><div class="list">{"".join(note_row(note) for note in notes[:3])}</div><a class="arrow-link" href="/notes/">All notes <span>→</span></a></section>'
-    write_page("", layout("Home", "Ideas, notes, and experiments by Ziqian Liao.", "Home", home))
-
-    notes_index = page_intro("THE NOTEBOOK", "Notes, ideas, and <i>open questions.</i>", "A place for reading notes, loose thoughts, and questions that are still taking shape.")
-    note_list = '<div class="list">' + ''.join(note_row(note) for note in notes) + '</div>' if notes else empty_state("The notebook is open.", "The first note will appear here.")
-    notes_index += f'<section class="page-content">{note_list}</section>'
-    write_page("notes", layout("Notes", "Reading notes and ideas in progress.", "Notes", notes_index))
-
-    for note in notes:
-        detail = f'''<div class="note-header"><span class="eyebrow">{escape(note['topic'])} / {escape(note['status'])} / {escape(note['date'])}</span>
-          <h1>{escape(note['title'])}</h1><p class="summary">{escape(note['summary'])}</p></div>
-          <article class="prose">{note['body']}</article><a class="arrow-link" href="/notes/">← Back to notes</a>'''
-        write_page(f"notes/{note['slug']}", layout(note["title"], note["summary"], "Notes", detail))
-
-    experiments_index = page_intro('THE WORKBENCH', 'Small things, <i>made curious.</i>', 'Independent side projects and product sketches. This is where ideas get a first, imperfect test.')
+        more = '<a class="more" href="/notes/">All notes</a>' if len(notes) > 5 else ""
+        home += f'<section class="section"><h2>Notes</h2>{entry_list("notes", notes[:5])}{more}</section>'
     if experiments:
-        experiments_index += '<section class="page-content"><div class="project-list">' + ''.join(project_card(project) for project in experiments) + '</div></section>'
-    else:
-        experiments_index += f'<section class="page-content">{empty_state("A space for small experiments.", "The first project will appear here when it is ready.")}</section>'
-    write_page('experiments', layout('Experiments', 'Independent side projects and prototypes.', 'Experiments', experiments_index))
-    for project in experiments:
-        actions = optional_link(project, 'demo_url', 'Try the demo') + optional_link(project, 'repo_url', 'View the code')
-        detail = f'''<div class="note-header"><span class="eyebrow">{escape(project['category'])} / {escape(project['status'])} / {escape(project['date'])}</span>
-          <h1>{escape(project['title'])}</h1><p class="summary">{escape(project['summary'])}</p><div class="experiment-actions">{actions}</div></div>
-          <article class="prose">{project['body']}</article><a class="arrow-link" href="/experiments/">← All experiments</a>'''
-        write_page(f"experiments/{project['slug']}", layout(project['title'], project['summary'], 'Experiments', detail))
+        more = '<a class="more" href="/experiments/">All experiments</a>' if len(experiments) > 3 else ""
+        home += f'<section class="section"><h2>Experiments</h2>{entry_list("experiments", experiments[:3])}{more}</section>'
+    page("", "Home", "Notes and experiments by Ziqian Liao.", "Home", home)
 
-    about = page_intro("ABOUT THIS SPACE", "Hello, I’m <i>Ziqian.</i>", "I use this site to collect personal interests: questions about AI and products, things I’m reading, and small ideas I want to try.")
-    about += '''<section class="page-content"><div class="prose" style="margin-top:0"><p>I like the space between thinking and making. Some ideas will become little tools; others will stay as notes while I work out what I think.</p>
-      <p>This is an evolving collection, not a finished catalogue. You can follow along through the <a href="/notes/">notes</a> or see what’s taking shape in <a href="/experiments/">experiments</a>.</p></div></section>'''
-    write_page("about", layout("About", "About Ziqian and this personal site.", "About", about))
+    page("notes", "Notes", "Notes on AI, products, and things Ziqian is reading.", "Notes",
+         index_page("Notes", "notes", notes, "No notes yet. The first one is being written."))
+    for note in notes:
+        page(f"notes/{note['slug']}", note["title"], note["summary"], "Notes",
+             entry_page(note, note["topic"], "", "/notes/", "All notes"))
+
+    page("experiments", "Experiments", "Small side projects and prototypes.", "Experiments",
+         index_page("Experiments", "experiments", experiments, "No experiments yet."))
+    for project in experiments:
+        actions = optional_link(project, "demo_url", "Try the demo") + optional_link(project, "repo_url", "View the code")
+        page(f"experiments/{project['slug']}", project["title"], project["summary"], "Experiments",
+             entry_page(project, project["category"], actions, "/experiments/", "All experiments"))
+
+    about = page_head("About") + '''<section class="page-content"><div class="prose about">
+      <p>I’m Ziqian. I use this site to keep questions about AI and products, notes on what I’m reading, and small ideas I want to try.</p>
+      <p>Some of them turn into little tools. Others stay as notes while I work out what I think.</p></div></section>'''
+    page("about", "About", "About Ziqian and this personal site.", "About", about)
+
+    missing = page_head("Page not found", asleep=True) + '''<section class="page-content"><p class="empty">This address doesn’t lead anywhere. <a class="more" href="/">Go to the homepage</a></p></section>'''
+    (OUTPUT / "404.html").write_text(layout("Page not found", "Page not found.", "", missing, bool(experiments)), encoding="utf-8")
     (OUTPUT / ".nojekyll").touch()
     print(f"Built {len(notes)} notes, {len(experiments)} experiments, and 4 main pages in {OUTPUT}")
 
